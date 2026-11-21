@@ -1,6 +1,7 @@
 package eriaproducer
 
 import (
+	"bytes"
 	"sync"
 
 	zlog "github.com/rs/zerolog/log"
@@ -31,7 +32,14 @@ func (p *PropertyData) Set(value interface{}) (bool, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	// TODO check if value matches data criterias
-	var changed = p.valueType == "object" || p.valueType == "array" || p.value != value // We don't compare complex objects for changes
+	var changed bool
+	if b, ok := value.([]byte); ok {
+		// Binary content (an image): != would panic on a slice
+		old, _ := p.value.([]byte)
+		changed = !bytes.Equal(old, b) || p.value == nil
+	} else {
+		changed = p.valueType == "object" || p.valueType == "array" || p.value != value // We don't compare complex objects for changes
+	}
 	if changed {
 		p.value = value
 		p.emitChangeCallback(value)
