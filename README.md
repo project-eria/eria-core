@@ -206,3 +206,19 @@ Comportements par entrée (`url` comme `mdns`) :
 Limites actuelles : la perte est détectée passivement (erreur de
 read/write/invoke — pas de heartbeat) ; les observations WebSocket établies
 avant la perte continuent de viser l'ancienne adresse jusqu'au redémarrage.
+
+## État d'une app
+
+Une app qui garde son état en mémoire l'écrit dans un fichier JSON de son dossier de données :
+
+```go
+var state struct{ Count int }
+eria.LoadState(&state) // au démarrage, après eria.Init
+state.Count++
+eria.SaveState(state)  // après chaque changement
+```
+
+- **Fichier** : `ERIA_DATA_PATH`, sinon `data.json` à côté de l'app. Le paquet le fixe dans `eria-app.yml` : `env: ["ERIA_DATA_PATH={data}/data.json"]`.
+- **Premier démarrage** : sans fichier, `LoadState` laisse les valeurs par défaut et ne renvoie pas d'erreur. Un fichier abîmé est une erreur.
+- **Écriture** : le fichier est remplacé d'un coup, un arrêt brutal laisse l'état précédent.
+- **Bascule** : avec `data: snapshot` dans `eria-app.yml`, l'état suit l'app d'un nœud à l'autre (2 Mio au plus).
