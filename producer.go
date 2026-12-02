@@ -17,7 +17,15 @@ import (
 
 var (
 	eriaProducer *eriaproducer.EriaProducer
+	authGuard    *guard.Guard
 )
+
+// AuthGuard is the guard of the app's Things, nil before Producer: an app
+// serving data of other Things decides with it in their place
+// (DecideFor, AUTH-DESIGN §2.11).
+func AuthGuard() *guard.Guard {
+	return authGuard
+}
 
 func Producer(instance string) *eriaproducer.EriaProducer {
 	if eriaProducer == nil {
@@ -30,6 +38,7 @@ func Producer(instance string) *eriaproducer.EriaProducer {
 			zlog.Fatal().Err(err).Msg("[core:Producer] Can't load the auth keyset")
 		}
 		eriaProducer.SetAuthGuard(g)
+		authGuard = g
 		if t := eriaConfig.TLS; t.Cert != "" {
 			cert, err := tls.LoadX509KeyPair(t.Cert, t.Key)
 			if err != nil {

@@ -165,3 +165,18 @@ func discover(instance string, timeout time.Duration) (string, error) {
 		_inventory.read()
 	}
 }
+
+// InventoryID is the id of the Thing whose TD is at url in the coordinator's
+// inventory: the one its service token is issued for (F037). An app keeping
+// data of other Things files them under it (AUTH-DESIGN §2.11, H09). held is
+// false without an inventory (no service token); with one, id is "" for a
+// url outside it.
+func InventoryID(url string) (id string, held bool) {
+	if _inventory == nil {
+		return "", false
+	}
+	if e, ok := _inventory.entryFor(url); ok {
+		return "urn:" + e.ID, true
+	}
+	return "", true
+}

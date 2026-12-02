@@ -151,6 +151,13 @@ func (t *EriaThing) notifyLoss(err error) {
 // (a) read it under lock (it is swapped on reconnection) and (b) report
 // interaction errors as a possible connection loss.
 
+// URL is where the Thing's TD was fetched.
+func (t *EriaThing) URL() string {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.url
+}
+
 func (t *EriaThing) consumedThing() consumer.ConsumedThing {
 	t.mu.RLock()
 	defer t.mu.RUnlock()
